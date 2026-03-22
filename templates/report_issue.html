@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Issue - CrowdSolve{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row pt-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="d-flex align-items-center mb-4">
+                <a href="{{ url_for('index') }}" class="btn btn-light rounded-circle me-3" style="width: 44px; height: 44px; display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-arrow-left"></i></a>
+                <div>
+                    <h2 class="fw-bold mb-0">Report a Community Issue</h2>
+                    <p class="text-muted mb-0">Provide details below so authorities can locate and track the problem.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form action="{{ url_for('submit_issue') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-12">
+                                <label for="title" class="form-label fw-semibold text-dark">Issue Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-lg bg-light" id="title" name="title" required placeholder="e.g. Broken streetlight on Elm St." maxlength="100">
+                                <div class="invalid-feedback">Please provide a descriptive title.</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="category" class="form-label fw-semibold text-dark">Category <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-lg bg-light" id="category" name="category" required>
+                                    <option value="" selected disabled>Select Category...</option>
+                                    <option value="Road Damage">Road Damage / Pothole</option>
+                                    <option value="Water Supply">Water Leak / Supply</option>
+                                    <option value="Electricity">Electricity / Streetlights</option>
+                                    <option value="Garbage">Garbage / Waste Collection</option>
+                                    <option value="Public Safety">Public Safety Hazards</option>
+                                    <option value="Other">Other Issues</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a category.</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="location" class="form-label fw-semibold text-dark">Exact Location <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa-solid fa-location-dot text-danger"></i></span>
+                                    <input type="text" class="form-control form-control-lg bg-light" id="location" name="location" required placeholder="Street name, landmark, etc.">
+                                    <div class="invalid-feedback">Please enter the location.</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label for="description" class="form-label fw-semibold text-dark">Full Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control bg-light" id="description" name="description" rows="5" required placeholder="Describe the problem, since when it exists, and any other helpful details..."></textarea>
+                                <div class="invalid-feedback">Please describe the issue.</div>
+                            </div>
+                            
+                            <div class="col-12 mt-4">
+                                <label for="image" class="form-label fw-semibold text-dark">Upload Evidence / Image <span class="text-muted fw-normal">(Optional but recommended)</span></label>
+                                <div class="border-2 border-dashed border-secondary rounded-4 p-4 text-center" style="background-color: #f8f9fa; cursor: pointer;" onclick="document.getElementById('image').click()">
+                                    <i class="fa-solid fa-cloud-arrow-up display-4 text-muted mb-3"></i>
+                                    <h5 class="fw-medium text-dark mb-1">Click to browse or drag image here</h5>
+                                    <p class="text-muted small mb-0">Support JPG, PNG files under 5MB</p>
+                                    <input type="file" class="form-control d-none" id="image" name="image" accept="image/png, image/jpeg, image/jpg">
+                                </div>
+                                <div class="mt-2 text-primary fw-medium small d-none" id="file-name-display"><i class="fa-solid fa-paperclip me-1"></i> <span></span></div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 border-light">
+                        
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="{{ url_for('index') }}" class="btn btn-light rounded-pill px-4 fw-bold text-dark border shadow-sm">Cancel</a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold shadow-sm d-flex align-items-center gap-2 hover-lift">
+                                <i class="fa-solid fa-paper-plane"></i> Submit Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple script to display selected file name
+    document.getElementById('image').addEventListener('change', function(e) {
+        var fileName = e.target.files[0] ? e.target.files[0].name : '';
+        if(fileName) {
+            var display = document.getElementById('file-name-display');
+            display.querySelector('span').textContent = fileName;
+            display.classList.remove('d-none');
+        }
+    });
+</script>
+{% endblock %}

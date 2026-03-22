@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CrowdSolve{% endblock %}</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top crowdsolve-nav shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 brand-text" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-people-carry-box fs-3 text-primary"></i>
+                CrowdSolve
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-medium">
+                    <li class="nav-item">
+                        <a class="nav-link px-3 {% if request.endpoint == 'index' %}active{% endif %}"
+                            href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 {% if request.endpoint == 'issues' %}active{% endif %}"
+                            href="{{ url_for('issues') }}">Browse Issues</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    {% if session.user_id %}
+                    {% if session.role == 'admin' %}
+                    <a class="btn btn-outline-dark rounded-pill px-4" href="{{ url_for('admin_dashboard') }}"><i
+                            class="fa-solid fa-lock me-2"></i>Admin Dashboard</a>
+                    {% endif %}
+                    <div class="dropdown">
+                        <button class="btn btn-light rounded-pill dropdown-toggle d-flex align-items-center gap-2"
+                            type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                style="width: 30px; height: 30px;">
+                                {{ session.name[0].upper() }}
+                            </div>
+                            {{ session.name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userMenu">
+                            <li><a class="dropdown-item py-2" href="{{ url_for('logout') }}"><i
+                                        class="fa-solid fa-sign-out-alt me-2 text-danger"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                    <a class="btn btn-primary rounded-pill fw-semibold px-4 shadow-sm btn-report"
+                        href="{{ url_for('report') }}"><i class="fa-solid fa-plus me-2"></i>Report Issue</a>
+                    {% else %}
+                    <a class="nav-link fw-medium text-dark" href="{{ url_for('login') }}">Log In</a>
+                    <a class="btn btn-primary rounded-pill fw-semibold px-4 shadow-sm btn-get-started"
+                        href="{{ url_for('register') }}">Get Started</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="main-content">
+        <div class="container mt-4">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm rounded-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-light py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-white">
+                        <i class="fa-solid fa-people-carry-box text-primary"></i> CrowdSolve
+                    </h5>
+                    <p class="text-secondary pe-4">
+                        Empowering communities to report, track, and solve local infrastructure
+                        problems together for a better future.
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="fw-bold text-uppercase mb-3 text-white">Links</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2">
+                            <a href="{{ url_for('index') }}" class="text-light text-decoration-none">Home</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('issues') }}" class="text-light text-decoration-none">Browse Issues</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="{{ url_for('report') }}" class="text-light text-decoration-none">Report Issue</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="fw-bold text-uppercase mb-3 text-white">Legal</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li class="mb-2">
+                            <a href="#" class="text-light text-decoration-none">Privacy Policy</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="text-light text-decoration-none">Terms of Service</a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="#" class="text-light text-decoration-none">Contact Us</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="fw-bold text-uppercase mb-3 text-white">Stay Updated</h6>
+                    <p class="text-secondary small">Subscribe to our newsletter for community updates.</p>
+
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control bg-dark text-light border-secondary"
+                            placeholder="Email address">
+                        <button class="btn btn-primary px-3" type="button">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="border-secondary my-4">
+
+            <div class="text-center text-secondary small">
+                &copy; 2026 CrowdSolve. All rights reserved. Built with
+                <i class="fa-solid fa-heart text-danger"></i> for communities.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+    </script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

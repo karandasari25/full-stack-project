@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - CrowdSolve{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5 mt-4 px-4 px-lg-5">
+    
+    <div class="d-flex justify-content-between align-items-center border-bottom border-light pb-3 mb-5">
+        <div>
+            <h1 class="display-5 fw-bold text-dark mb-0">Admin Dashboard</h1>
+            <p class="text-muted mb-0">Manage community issues and track resolution progress.</p>
+        </div>
+        <div class="d-none d-md-block text-end">
+            <div class="fw-bold text-dark fs-5">{{ session.name }}</div>
+            <div class="badge bg-danger text-white rounded-pill px-3">System Administrator</div>
+        </div>
+    </div>
+
+    <!-- Analytics Dashboard widgets -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 overflow-hidden position-relative">
+                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background: linear-gradient(135deg, transparent 50%, var(--bs-primary) 100%);"></div>
+                <div class="card-body p-4 position-relative z-1 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold text-uppercase tracking-wider mb-2">Total Reports</h6>
+                        <h2 class="display-5 fw-bold text-dark mb-0">{{ stats.total }}</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-file-invoice fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 overflow-hidden position-relative">
+                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background: linear-gradient(135deg, transparent 50%, var(--bs-warning) 100%);"></div>
+                <div class="card-body p-4 position-relative z-1 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold text-uppercase tracking-wider mb-2">Pending Review</h6>
+                        <h2 class="display-5 fw-bold text-dark mb-0">{{ stats.pending }}</h2>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-clock fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 overflow-hidden position-relative">
+                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background: linear-gradient(135deg, transparent 50%, var(--bs-info) 100%);"></div>
+                <div class="card-body p-4 position-relative z-1 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold text-uppercase tracking-wider mb-2">In Progress</h6>
+                        <h2 class="display-5 fw-bold text-dark mb-0">{{ stats.in_progress }}</h2>
+                    </div>
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-person-digging fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white h-100 overflow-hidden position-relative">
+                <div class="position-absolute top-0 start-0 w-100 h-100 opacity-10" style="background: linear-gradient(135deg, transparent 50%, var(--bs-success) 100%);"></div>
+                <div class="card-body p-4 position-relative z-1 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold text-uppercase tracking-wider mb-2">Resolved</h6>
+                        <h2 class="display-5 fw-bold text-dark mb-0">{{ stats.resolved }}</h2>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-check-double fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Table -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="card-header bg-white border-bottom border-light p-4 d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold mb-0">Issue Management</h4>
+            <!-- Simple filter visualization for admin -->
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm bg-light border-0" id="adminStatusFilter" style="width: 150px;">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+                <input type="text" id="adminSearch" class="form-control form-control-sm bg-light border-0" placeholder="Search ID or Title..." style="width: 200px;">
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="adminTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3 text-muted fw-bold text-uppercase fs-sm">ID</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm">Issue Details</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm">Category / Loc</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm text-center">Priority</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm text-center">Votes</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm">Date Reported</th>
+                            <th class="py-3 text-muted fw-bold text-uppercase fs-sm">Status Management</th>
+                            <th class="pe-4 py-3 text-muted fw-bold text-uppercase fs-sm text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in issues %}
+                        <tr class="admin-row" data-status="{{ issue.status }}">
+                            <td class="ps-4 fw-bold text-dark admin-id">#{{ issue.id }}</td>
+                            <td>
+                                <div class="fw-bold text-dark mb-1 admin-title">{{ issue.title }}</div>
+                                <div class="text-muted small text-truncate" style="max-width: 250px;">{{ issue.description }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2 py-1 mb-1 shadow-none fw-medium"><i class="fa-solid fa-tag me-1"></i> {{ issue.category }}</span>
+                                <div class="text-muted small"><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ issue.location }}</div>
+                            </td>
+                            {% set priority = get_priority(issue.votes) %}
+                            <td class="text-center">
+                                <span class="badge bg-{{ get_priority_color(priority) }} bg-opacity-10 text-{{ get_priority_color(priority) }} border border-{{ get_priority_color(priority) }} rounded-pill px-3 py-1">{{ priority }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary rounded-pill px-3 py-2 fs-6">{{ issue.votes }}</span>
+                            </td>
+                            <td class="text-muted small">{{ issue.created_at.split(' ')[0] }}</td>
+                            <td>
+                                <!-- Status Update Dropdown -->
+                                <select class="form-select status-update-select shadow-sm" data-id="{{ issue.id }}" 
+                                    style="width: 140px; font-weight: 600; font-size: 0.875rem; 
+                                    {% if issue.status == 'Pending' %}background-color: #fff3cd; color: #856404; border-color: #ffeeba;
+                                    {% elif issue.status == 'In Progress' %}background-color: #d1ecf1; color: #0c5460; border-color: #bee5eb;
+                                    {% else %}background-color: #d4edda; color: #155724; border-color: #c3e6cb;{% endif %}">
+                                    <option value="Pending" {% if issue.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if issue.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Resolved" {% if issue.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                </select> 
+                            </td>
+                            <td class="pe-4 text-end">
+                                <a href="{{ url_for('issue_detail', id=issue.id) }}" class="btn btn-sm btn-light rounded-circle text-primary hover-bg-primary shadow-sm" title="View Details" style="width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center;">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="text-muted mb-3"><i class="fa-solid fa-clipboard-check fs-1 opacity-25"></i></div>
+                                <h5 class="fw-bold text-muted">No issues in the system yet.</h5>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Admin Filter logic
+        const statusFilter = document.getElementById('adminStatusFilter');
+        const searchInput = document.getElementById('adminSearch');
+        const rows = document.querySelectorAll('.admin-row');
+
+        function filterTable() {
+            const statusTerm = statusFilter.value;
+            const searchTerm = searchInput.value.toLowerCase();
+
+            rows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                const title = row.querySelector('.admin-title').textContent.toLowerCase();
+                const id = row.querySelector('.admin-id').textContent.toLowerCase();
+                
+                const matchStatus = statusTerm === 'All' || status === statusTerm;
+                const matchSearch = title.includes(searchTerm) || id.includes(searchTerm);
+
+                if(matchStatus && matchSearch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        if(statusFilter) statusFilter.addEventListener('change', filterTable);
+        if(searchInput) searchInput.addEventListener('input', filterTable);
+
+        // AJAX Status Update
+        $('.status-update-select').change(function() {
+            var select = $(this);
+            var issueId = select.data('id');
+            var newStatus = select.val();
+            
+            // Visual loading state
+            select.prop('disabled', true);
+            
+            $.ajax({
+                url: '/update_status/' + issueId,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ 'status': newStatus }),
+                success: function(response) {
+                    if(response.success) {
+                        // Update color coding based on new status
+                        if(newStatus === 'Pending') {
+                            select.css({'background-color': '#fff3cd', 'color': '#856404', 'border-color': '#ffeeba'});
+                        } else if(newStatus === 'In Progress') {
+                            select.css({'background-color': '#d1ecf1', 'color': '#0c5460', 'border-color': '#bee5eb'});
+                        } else {
+                            select.css({'background-color': '#d4edda', 'color': '#155724', 'border-color': '#c3e6cb'});
+                        }
+                        
+                        // Update data attribute for filtering
+                        select.closest('tr').attr('data-status', newStatus);
+                        
+                        // Show success toast
+                        var toast = `
+                        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
+                            <div class="toast align-items-center text-white bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="d-flex">
+                                    <div class="toast-body">
+                                        <i class="fa-solid fa-check-circle me-2"></i> Status updated successfully!
+                                    </div>
+                                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                                </div>
+                            </div>
+                        </div>`;
+                        $('body').append(toast);
+                        setTimeout(function(){ $('.toast').fadeOut(300, function(){ $(this).remove(); }); }, 3000);
+                        
+                        // Reload page after 1.5s to refresh dashboard stats
+                        setTimeout(function(){ window.location.reload(); }, 1500);
+                    }
+                },
+                error: function() {
+                    alert('An error occurred updating the status.');
+                },
+                complete: function() {
+                    select.prop('disabled', false);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
